@@ -51,7 +51,20 @@
   .tabs .btn{flex-direction:column;gap:0;padding:12px 8px;line-height:1.3}
   .tabs .btn small{font-weight:400;font-size:12px;opacity:.9}
   .tabs .btn.off{background:#fff;color:var(--ink);border:1px solid var(--line)}
-  .optrow{display:grid;grid-template-columns:1fr 110px 36px;gap:6px;margin-bottom:6px;align-items:center}
+  .optrow{display:grid;grid-template-columns:1fr 136px 36px;gap:6px;margin-bottom:6px;align-items:center}
+  .plabel{font-weight:700;font-size:15px}
+  .cal{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;user-select:none}
+  .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .cal-head b{font-size:16px}
+  .cal-nav{font:inherit;font-size:24px;line-height:1;width:44px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;color:var(--ink)}
+  .cal-nav:disabled{opacity:.3;cursor:default}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-wd{text-align:center;font-size:12px;color:var(--sub);font-weight:700;padding:2px 0}
+  .cal-wd.sun,.cal-day.sun{color:#d33} .cal-wd.sat,.cal-day.sat{color:#2563eb}
+  .cal-day{font:inherit;font-size:16px;height:42px;border:0;border-radius:10px;background:#f4f5f2;cursor:pointer;color:var(--ink)}
+  .cal-day.today{box-shadow:inset 0 0 0 2px #c9cdc5}
+  .cal-day.on{background:var(--orange);color:#fff;font-weight:700}
+  .cal-day:disabled{background:none;color:#c9cdc5;cursor:default}
   .x-btn{font:inherit;font-size:18px;border:0;background:none;color:var(--sub);cursor:pointer;height:40px}
   .item{border-top:1px solid var(--line);padding:12px 0}
   .item:first-of-type{border-top:0;padding-top:2px}
@@ -78,7 +91,25 @@ function api(method,url,body){return fetch(API+url,{method:method,cache:"no-stor
 var P=new URLSearchParams(location.search);var TOKEN=P.get("t")||"";var OPEN=(P.get("new")==="poll"||P.get("new")==="event")?P.get("new"):null;var data=null;
 function START(){
 var tab=OPEN, sent=null, err="", busy=false;
-var pf={title:"",detail:"",opts:[{date:"",time:"19:00"},{date:"",time:"19:00"},{date:"",time:"19:00"}]};
+function newPf(){return {title:"",detail:"",time:"19:00",dates:{}};}
+var pf=newPf();
+var today=(function(){var d=new Date();return {y:d.getFullYear(),m:d.getMonth(),key:ymd(d.getFullYear(),d.getMonth(),d.getDate())};})();
+var cal={y:today.y,m:today.m};
+function ymd(y,m,d){return y+"-"+("0"+(m+1)).slice(-2)+"-"+("0"+d).slice(-2);}
+var WD="日月火水木金土";
+function labelOf(k){var p=k.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);return (+p[1])+"/"+(+p[2])+"("+WD[d.getDay()]+")";}
+function calendar(){
+  var first=new Date(cal.y,cal.m,1).getDay(), days=new Date(cal.y,cal.m+1,0).getDate();
+  var canPrev=cal.y>today.y||(cal.y===today.y&&cal.m>today.m);
+  var h='<div class="cal"><div class="cal-head"><button class="cal-nav" id="c-prev"'+(canPrev?"":" disabled")+' aria-label="前の月">‹</button><b>'+cal.y+'年'+(cal.m+1)+'月</b><button class="cal-nav" id="c-next" aria-label="次の月">›</button></div><div class="cal-grid">';
+  for(var w=0;w<7;w++)h+='<div class="cal-wd'+(w===0?" sun":w===6?" sat":"")+'">'+WD[w]+'</div>';
+  for(var b=0;b<first;b++)h+='<div></div>';
+  for(var d=1;d<=days;d++){
+    var k=ymd(cal.y,cal.m,d), wd=(first+d-1)%7, past=k<today.key, on=pf.dates[k]!==undefined;
+    h+='<button class="cal-day'+(on?" on":"")+(k===today.key?" today":"")+(wd===0?" sun":wd===6?" sat":"")+'" data-day="'+k+'"'+(past?" disabled":"")+' aria-pressed="'+on+'">'+d+'</button>';
+  }
+  return h+'</div></div>';
+}
 var ef={title:"",detail:"",deadline:""};
 var deciding=null, decideDeadline="";
 function pendingBox(){
@@ -90,9 +121,14 @@ function pollForm(){
   var h='<div class="card"><h2>📅 日程調整をつくる</h2>';
   h+='<label class="f" for="p-title">タイトル</label><input type="text" id="p-title" maxlength="60" placeholder="例：忘年会" value="'+esc(pf.title)+'">';
   h+='<label class="f" for="p-detail">メモ <span>（任意：場所・予算など）</span></label><textarea id="p-detail" maxlength="400" placeholder="例：四条あたり／4,000円くらい">'+esc(pf.detail)+'</textarea>';
-  h+='<label class="f">候補日 <span>（2つ以上。時間は空でもOK）</span></label>';
-  pf.opts.forEach(function(o,i){h+='<div class="optrow"><input type="date" data-i="'+i+'" data-f="date" value="'+esc(o.date)+'" aria-label="候補日'+(i+1)+'の日付"><input type="time" data-i="'+i+'" data-f="time" value="'+esc(o.time)+'" aria-label="候補日'+(i+1)+'の時間"><button class="x-btn" data-del="'+i+'" aria-label="候補日'+(i+1)+'を消す">✕</button></div>';});
-  h+='<button class="btn small ghost" id="p-add">＋ 候補日を足す</button>';
+  h+='<label class="f">候補日 <span>（カレンダーで日にちをタップ。いくつでもえらべます）</span></label>';
+  h+='<div class="row" style="margin-bottom:8px"><span class="muted">時間</span><input type="time" id="p-time" value="'+esc(pf.time)+'" style="max-width:150px" aria-label="候補日の時間"><span class="muted">（えらんだ日に共通。空でもOK）</span></div>';
+  h+=calendar();
+  var keys=Object.keys(pf.dates).sort();
+  h+='<div class="picked"><div class="muted" style="margin:10px 0 4px">えらんだ候補日：'+keys.length+'つ</div>';
+  if(!keys.length)h+='<div class="muted">まだありません</div>';
+  keys.forEach(function(k){h+='<div class="optrow"><span class="plabel">'+labelOf(k)+'</span><input type="time" data-time="'+k+'" value="'+esc(pf.dates[k])+'" aria-label="'+labelOf(k)+'の時間"><button class="x-btn" data-del="'+k+'" aria-label="'+labelOf(k)+'を外す">✕</button></div>';});
+  h+='</div>';
   h+='<div class="err">'+esc(err)+'</div><button class="btn orange wide" id="p-send"'+(busy?" disabled":"")+'>日程調整をつくる</button></div>';
   return h;
 }
@@ -165,10 +201,13 @@ function bind(){
   if(q("p-title")){
     q("p-title").oninput=function(e){pf.title=e.target.value;};
     q("p-detail").oninput=function(e){pf.detail=e.target.value;};
-    all(".optrow input",function(inp){inp.oninput=inp.onchange=function(){pf.opts[+inp.getAttribute("data-i")][inp.getAttribute("data-f")]=inp.value;};});
-    all("[data-del]",function(b){b.onclick=function(){pf.opts.splice(+b.getAttribute("data-del"),1);if(!pf.opts.length)pf.opts.push({date:"",time:"19:00"});render();};});
-    q("p-add").onclick=function(){var last=pf.opts[pf.opts.length-1];var nd="";if(last&&last.date){var d=new Date(last.date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+1);nd=d.toISOString().slice(0,10);}pf.opts.push({date:nd,time:last?last.time:"19:00"});render();};
-    q("p-send").onclick=function(){busy=true;err="";render();api("POST","/api/g/"+TOKEN+"/polls",{title:pf.title,detail:pf.detail,options:pf.opts}).then(function(d){pf={title:"",detail:"",opts:[{date:"",time:"19:00"},{date:"",time:"19:00"},{date:"",time:"19:00"}]};done(d,"日程調整ができました");}).catch(failed);};
+    all("[data-day]",function(b){b.onclick=function(){var k=b.getAttribute("data-day");if(pf.dates[k]!==undefined)delete pf.dates[k];else pf.dates[k]=pf.time;render();};});
+    all("[data-time]",function(inp){inp.oninput=inp.onchange=function(){pf.dates[inp.getAttribute("data-time")]=inp.value;};});
+    all("[data-del]",function(b){b.onclick=function(){delete pf.dates[b.getAttribute("data-del")];render();};});
+    q("p-time").onchange=function(e){var old=pf.time;pf.time=e.target.value;var ch=false;Object.keys(pf.dates).forEach(function(k){if(pf.dates[k]===old){pf.dates[k]=pf.time;ch=true;}});if(ch)render();};
+    q("c-prev").onclick=function(){cal.m--;if(cal.m<0){cal.m=11;cal.y--;}render();};
+    q("c-next").onclick=function(){cal.m++;if(cal.m>11){cal.m=0;cal.y++;}render();};
+    q("p-send").onclick=function(){busy=true;err="";render();api("POST","/api/g/"+TOKEN+"/polls",{title:pf.title,detail:pf.detail,options:Object.keys(pf.dates).sort().map(function(k){return {date:k,time:pf.dates[k]};})}).then(function(d){pf=newPf();done(d,"日程調整ができました");}).catch(failed);};
   }
   if(q("e-title")){
     q("e-title").oninput=function(e){ef.title=e.target.value;};
