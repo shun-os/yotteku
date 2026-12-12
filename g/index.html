@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>幹事ページ</title>
+<style>
+  :root{--green:#06C755;--orange:#F08C00;--slate:#3B4A54;--ink:#1f2421;--sub:#6f756d;--line:#e3e6df;--bg:#f4f5f2;
+        --yes:#06C755;--maybe:#e89a10;--no:#e0524b}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.6;font-size:15px}
+  header.top{color:#fff;padding:12px 18px;font-weight:700;font-size:13px;letter-spacing:.04em}
+  main{max-width:600px;margin:0 auto;padding:16px 14px 48px}
+  h1{font-size:22px;margin:2px 0 6px;line-height:1.35;word-break:break-word}
+  h2{font-size:15px;margin:0 0 10px}
+  .detail{white-space:pre-wrap;color:#444;font-size:14px;margin:0 0 8px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .muted{color:var(--sub);font-size:13px}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:#eceeea;color:#555;white-space:nowrap}
+  .pill.open{background:#e7f8ee;color:#068a3c}
+  .pill.warn{background:#fff1e6;color:#c2410c}
+  .pill.done{background:#e8f0fe;color:#1a56c4}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;text-decoration:none;color:#fff;background:var(--green);min-height:44px}
+  .btn.orange{background:var(--orange)} .btn.slate{background:var(--slate)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.small{font-size:13px;padding:6px 12px;min-height:34px}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.5;cursor:default}
+  label.f{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+  label.f span{font-weight:400;color:var(--sub)}
+  input[type=text],input[type=date],input[type=time],input[type=datetime-local],textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid #cfd4cb;border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:72px;resize:vertical}
+  .err{color:#c62828;font-size:13px;font-weight:700;margin-top:8px;min-height:1em}
+  .notice{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+  .notice.go{background:#fff8e1;border:1px solid #f3d27a}
+  .notice.ok{background:#e7f8ee;border:1px solid #9edcb6}
+  .notice b{display:block;font-size:15px;margin-bottom:2px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .stat b{display:block;font-size:26px;line-height:1.1}
+  .stat span{font-size:12px;color:var(--sub)}
+  .stat.yes b{color:var(--yes)} .stat.maybe b{color:var(--maybe)} .stat.no b{color:var(--no)}
+  table{border-collapse:collapse;width:100%}
+  footer.foot{color:var(--sub);font-size:12px;text-align:center;margin-top:18px}
+
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .tabs .btn{flex-direction:column;gap:0;padding:12px 8px;line-height:1.3}
+  .tabs .btn small{font-weight:400;font-size:12px;opacity:.9}
+  .tabs .btn.off{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .optrow{display:grid;grid-template-columns:1fr 110px 36px;gap:6px;margin-bottom:6px;align-items:center}
+  .x-btn{font:inherit;font-size:18px;border:0;background:none;color:var(--sub);cursor:pointer;height:40px}
+  .item{border-top:1px solid var(--line);padding:12px 0}
+  .item:first-of-type{border-top:0;padding-top:2px}
+  .item h3{font-size:16px;margin:0 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .mini{display:flex;gap:14px;font-size:14px;margin:6px 0}
+  .mini b{font-size:18px}
+  .opts{width:100%;font-size:14px;margin:8px 0}
+  .opts td{padding:7px 4px;border-bottom:1px solid var(--line)}
+  .opts td.n{text-align:center;width:34px;font-variant-numeric:tabular-nums}
+  .opts tr.best td{background:#fff7e6}
+  .opts .o{color:var(--yes);font-weight:700} .opts .m{color:var(--maybe);font-weight:700} .opts .x{color:var(--no);font-weight:700}
+  .decide{background:#f7f8f6;border-radius:10px;padding:10px;margin-top:8px}
+  .steps{margin:6px 0 0;padding-left:20px;font-size:14px}
+  .empty{color:var(--sub);font-size:14px;padding:4px 0}
+</style>
+</head>
+<body>
+<header class="top" style="background:var(--slate)">🧑‍💼 ヨッテク｜幹事ページ</header>
+<main id="app"></main>
+<script>
+var API="https://nomikai.kantan-collage.com";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function api(method,url,body){return fetch(API+url,{method:method,cache:"no-store",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j.error||"うまくいきませんでした（"+r.status+"）");return j;});});}
+var P=new URLSearchParams(location.search);var TOKEN=P.get("t")||"";var OPEN=(P.get("new")==="poll"||P.get("new")==="event")?P.get("new"):null;var data=null;
+function START(){
+var tab=OPEN, sent=null, err="", busy=false;
+var pf={title:"",detail:"",opts:[{date:"",time:"19:00"},{date:"",time:"19:00"},{date:"",time:"19:00"}]};
+var ef={title:"",detail:"",deadline:""};
+var deciding=null, decideDeadline="";
+function pendingBox(){
+  if(sent) return '<div class="notice go"><b>✅ '+esc(sent)+'</b>まだLINEには出ていません。<ol class="steps"><li>LINEのグループに戻る</li><li>幹事メニューの「📤 作ったカードをここに出す」を押す<br><span class="muted">（メニューが流れていたら「@ヨッテク」とだけ送ると出ます）</span></li></ol></div>';
+  if(data.pending) return '<div class="notice go"><b>📤 LINEに出していないお知らせ・カードが '+data.pending+' 件あります</b>LINEのグループで、幹事メニューの「📤 作ったカードをここに出す」を押してください。</div>';
+  return "";
+}
+function pollForm(){
+  var h='<div class="card"><h2>📅 日程調整をつくる</h2>';
+  h+='<label class="f" for="p-title">タイトル</label><input type="text" id="p-title" maxlength="60" placeholder="例：忘年会" value="'+esc(pf.title)+'">';
+  h+='<label class="f" for="p-detail">メモ <span>（任意：場所・予算など）</span></label><textarea id="p-detail" maxlength="400" placeholder="例：四条あたり／4,000円くらい">'+esc(pf.detail)+'</textarea>';
+  h+='<label class="f">候補日 <span>（2つ以上。時間は空でもOK）</span></label>';
+  pf.opts.forEach(function(o,i){h+='<div class="optrow"><input type="date" data-i="'+i+'" data-f="date" value="'+esc(o.date)+'" aria-label="候補日'+(i+1)+'の日付"><input type="time" data-i="'+i+'" data-f="time" value="'+esc(o.time)+'" aria-label="候補日'+(i+1)+'の時間"><button class="x-btn" data-del="'+i+'" aria-label="候補日'+(i+1)+'を消す">✕</button></div>';});
+  h+='<button class="btn small ghost" id="p-add">＋ 候補日を足す</button>';
+  h+='<div class="err">'+esc(err)+'</div><button class="btn orange wide" id="p-send"'+(busy?" disabled":"")+'>日程調整をつくる</button></div>';
+  return h;
+}
+function eventForm(){
+  var h='<div class="card"><h2>🍻 出欠をとる</h2><p class="muted" style="margin:0">日にちが決まっているとき用です。まだなら「日程調整」から。</p>';
+  h+='<label class="f" for="e-title">タイトル</label><input type="text" id="e-title" maxlength="60" placeholder="例：忘年会" value="'+esc(ef.title)+'">';
+  h+='<label class="f" for="e-detail">日時・場所 <span>（任意。1行ずつ表示されます）</span></label><textarea id="e-detail" maxlength="400" placeholder="例：12/20(土) 19:00〜&#10;鳥貴族 四条店">'+esc(ef.detail)+'</textarea>';
+  h+='<label class="f" for="e-deadline">回答の締切 <span>（任意。過ぎると自動で締め切ります）</span></label><input type="datetime-local" id="e-deadline" value="'+esc(ef.deadline)+'">';
+  h+='<div class="err">'+esc(err)+'</div><button class="btn wide" id="e-send"'+(busy?" disabled":"")+'>出欠カードをつくる</button></div>';
+  return h;
+}
+function pollList(){
+  var h='<div class="card"><h2>📅 日程調整</h2>';
+  if(!data.polls.length) h+='<div class="empty">まだありません</div>';
+  data.polls.forEach(function(p){
+    h+='<div class="item"><h3>'+esc(p.title)+(p.decided?'<span class="pill done">決定：'+esc(p.decided)+'</span>':p.closed?'<span class="pill">受付停止</span>':'<span class="pill open">受付中</span>')+'</h3>';
+    h+='<div class="muted">'+p.voters.length+'人が回答'+(p.voters.length?'：'+p.voters.map(esc).join("、"):"")+'</div>';
+    h+='<table class="opts"><tbody>';
+    p.options.forEach(function(o){h+='<tr'+(o.best?' class="best"':'')+'><td>'+esc(o.label)+(o.best?' <span class="pill warn">いちばん多い</span>':'')+'</td><td class="n o">○'+o.o+'</td><td class="n m">△'+o.m+'</td><td class="n x">×'+o.x+'</td></tr>';});
+    h+='</tbody></table><div class="row">';
+    if(p.url)h+='<a class="btn small ghost" href="'+esc(p.url)+'" target="_blank" rel="noopener">回答ページ</a>';
+    if(!p.decided){
+      h+='<button class="btn small orange" data-decide="'+p.id+'">日程を決める</button>';
+      h+='<button class="btn small ghost" data-pop="'+p.id+'" data-op="'+(p.closed?"reopen":"close")+'">'+(p.closed?"受付を再開":"受付を止める")+'</button>';
+    }
+    h+='</div>';
+    if(deciding===p.id){
+      h+='<div class="decide"><label class="f" style="margin-top:0">どの日にする？</label>';
+      p.options.forEach(function(o){h+='<label style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:15px"><input type="radio" name="dopt" value="'+o.id+'"'+(o.best?" checked":"")+'> '+esc(o.label)+' <span class="muted">○'+o.o+' △'+o.m+'</span></label>';});
+      h+='<label class="f" for="d-deadline">出欠の締切 <span>（任意）</span></label><input type="datetime-local" id="d-deadline" value="'+esc(decideDeadline)+'">';
+      h+='<div class="err">'+esc(err)+'</div><div class="row"><button class="btn small" id="d-send"'+(busy?" disabled":"")+'>この日に決めて出欠カードをつくる</button><button class="btn small ghost" id="d-cancel">やめる</button></div></div>';
+    }
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+function eventList(){
+  var h='<div class="card"><h2>🍻 出欠</h2>';
+  if(!data.events.length) h+='<div class="empty">まだありません</div>';
+  data.events.forEach(function(e){
+    h+='<div class="item"><h3>'+esc(e.title)+(e.closed?'<span class="pill">締切済み</span>':'<span class="pill open">受付中</span>')+(e.deadline&&!e.closed?'<span class="pill warn">⏰ '+esc(e.deadline)+'</span>':'')+'</h3>';
+    if(e.detail)h+='<div class="detail" style="margin:0">'+esc(e.detail)+'</div>';
+    h+='<div class="mini"><span>参加 <b style="color:var(--yes)">'+e.counts.yes+'</b></span><span>未定 <b style="color:var(--maybe)">'+e.counts.maybe+'</b></span><span>不参加 <b style="color:var(--no)">'+e.counts.no+'</b></span></div>';
+    if(e.wishes.length)h+='<div style="font-size:14px;margin:0 0 8px">✏️ 希望：'+e.wishes.map(function(w){return "<b>"+esc(w.name)+"</b> "+esc(w.body);}).join("／")+'</div>';
+    h+='<div class="row">';
+    if(e.url)h+='<a class="btn small ghost" href="'+esc(e.url)+'" target="_blank" rel="noopener">回答を見る</a>';
+    h+=e.closed?'<button class="btn small ghost" data-eop="'+e.id+'" data-op="reopen">受付を再開</button>':'<button class="btn small slate" data-eop="'+e.id+'" data-op="close">いま締め切る</button>';
+    h+='</div></div>';
+  });
+  return h+'</div>';
+}
+function render(){
+  var h=pendingBox();
+  h+='<div class="tabs"><button class="btn orange'+(tab==="poll"?"":" off")+'" data-tab="poll">📅 日程調整をつくる<small>日にちを決めたいとき</small></button><button class="btn'+(tab==="event"?"":" off")+'" data-tab="event">🍻 出欠をとる<small>日にちが決まっているとき</small></button></div>';
+  if(tab==="poll")h+=pollForm();
+  if(tab==="event")h+=eventForm();
+  h+=pollList()+eventList();
+  var t=new Date(data.fetchedAt).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+  h+='<footer class="foot">最終更新 '+t+' <button class="btn small ghost" id="reload" style="margin-left:6px">更新</button><br>このページのURLを知っている人は、だれでも操作できます。グループの外には貼らないでね。</footer>';
+  document.getElementById("app").innerHTML=h;
+  bind();
+}
+function done(d,what){data=d;busy=false;err="";sent=what;tab=null;deciding=null;render();window.scrollTo(0,0);}
+function failed(e){busy=false;err=e.message;render();}
+function bind(){
+  var q=function(id){return document.getElementById(id);};
+  var all=function(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),fn);};
+  q("reload").onclick=refresh;
+  all("[data-tab]",function(b){b.onclick=function(){var t=b.getAttribute("data-tab");tab=tab===t?null:t;err="";sent=null;render();};});
+  if(q("p-title")){
+    q("p-title").oninput=function(e){pf.title=e.target.value;};
+    q("p-detail").oninput=function(e){pf.detail=e.target.value;};
+    all(".optrow input",function(inp){inp.oninput=inp.onchange=function(){pf.opts[+inp.getAttribute("data-i")][inp.getAttribute("data-f")]=inp.value;};});
+    all("[data-del]",function(b){b.onclick=function(){pf.opts.splice(+b.getAttribute("data-del"),1);if(!pf.opts.length)pf.opts.push({date:"",time:"19:00"});render();};});
+    q("p-add").onclick=function(){var last=pf.opts[pf.opts.length-1];var nd="";if(last&&last.date){var d=new Date(last.date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+1);nd=d.toISOString().slice(0,10);}pf.opts.push({date:nd,time:last?last.time:"19:00"});render();};
+    q("p-send").onclick=function(){busy=true;err="";render();api("POST","/api/g/"+TOKEN+"/polls",{title:pf.title,detail:pf.detail,options:pf.opts}).then(function(d){pf={title:"",detail:"",opts:[{date:"",time:"19:00"},{date:"",time:"19:00"},{date:"",time:"19:00"}]};done(d,"日程調整ができました");}).catch(failed);};
+  }
+  if(q("e-title")){
+    q("e-title").oninput=function(e){ef.title=e.target.value;};
+    q("e-detail").oninput=function(e){ef.detail=e.target.value;};
+    q("e-deadline").oninput=q("e-deadline").onchange=function(e){ef.deadline=e.target.value;};
+    q("e-send").onclick=function(){busy=true;err="";render();api("POST","/api/g/"+TOKEN+"/events",ef).then(function(d){ef={title:"",detail:"",deadline:""};done(d,"出欠カードができました");}).catch(failed);};
+  }
+  all("[data-decide]",function(b){b.onclick=function(){deciding=+b.getAttribute("data-decide");err="";render();};});
+  if(q("d-cancel"))q("d-cancel").onclick=function(){deciding=null;err="";render();};
+  if(q("d-deadline"))q("d-deadline").oninput=q("d-deadline").onchange=function(e){decideDeadline=e.target.value;};
+  if(q("d-send"))q("d-send").onclick=function(){
+    var c=document.querySelector('input[name="dopt"]:checked');
+    if(!c){err="日をえらんでください";render();return;}
+    busy=true;err="";render();
+    api("POST","/api/g/"+TOKEN+"/polls/"+deciding+"/decide",{optionId:+c.value,deadline:decideDeadline}).then(function(d){decideDeadline="";done(d,"日程を決めて、出欠カードを作りました");}).catch(failed);
+  };
+  all("[data-pop]",function(b){b.onclick=function(){api("POST","/api/g/"+TOKEN+"/polls/"+b.getAttribute("data-pop")+"/"+b.getAttribute("data-op")).then(function(d){data=d;sent=null;render();}).catch(failed);};});
+  all("[data-eop]",function(b){b.onclick=function(){
+    var op=b.getAttribute("data-op");
+    if(op==="close"&&b.getAttribute("data-sure")!=="1"){b.setAttribute("data-sure","1");b.textContent="本当に締め切る？（もう一度押す）";return;}
+    api("POST","/api/g/"+TOKEN+"/events/"+b.getAttribute("data-eop")+"/"+op).then(function(d){data=d;sent=op==="close"?"締め切りました（結果のお知らせを用意しました）":null;render();}).catch(failed);
+  };});
+}
+function refresh(){api("GET","/api/g/"+TOKEN).then(function(d){data=d;render();}).catch(function(){});}
+render();
+}
+function showError(m){document.getElementById("app").innerHTML='<div class="card" style="text-align:center"><p style="font-size:36px;margin:0">🍻</p><p>'+esc(m)+'</p></div>';}
+if(!/^[A-Za-z0-9_-]{16,64}$/.test(TOKEN)){showError("ページのアドレスが正しくありません。LINEのカードからもう一度開いてください。");}
+else{document.getElementById("app").innerHTML='<p class="muted" style="text-align:center;margin-top:40px">読み込み中…</p>';
+api("GET","/api/g/"+TOKEN).then(function(d){data=d;START();}).catch(function(e){showError(/見つかりません|not_found|404/.test(e.message)?"このページは見つかりませんでした。LINEのカードからもう一度開いてください。":"サーバにつながりませんでした。少し待ってから開き直してください。");});}
+</script>
+</body>
+</html>

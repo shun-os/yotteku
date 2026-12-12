@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>日程調整</title>
+<style>
+  :root{--green:#06C755;--orange:#F08C00;--slate:#3B4A54;--ink:#1f2421;--sub:#6f756d;--line:#e3e6df;--bg:#f4f5f2;
+        --yes:#06C755;--maybe:#e89a10;--no:#e0524b}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.6;font-size:15px}
+  header.top{color:#fff;padding:12px 18px;font-weight:700;font-size:13px;letter-spacing:.04em}
+  main{max-width:600px;margin:0 auto;padding:16px 14px 48px}
+  h1{font-size:22px;margin:2px 0 6px;line-height:1.35;word-break:break-word}
+  h2{font-size:15px;margin:0 0 10px}
+  .detail{white-space:pre-wrap;color:#444;font-size:14px;margin:0 0 8px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .muted{color:var(--sub);font-size:13px}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:#eceeea;color:#555;white-space:nowrap}
+  .pill.open{background:#e7f8ee;color:#068a3c}
+  .pill.warn{background:#fff1e6;color:#c2410c}
+  .pill.done{background:#e8f0fe;color:#1a56c4}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;text-decoration:none;color:#fff;background:var(--green);min-height:44px}
+  .btn.orange{background:var(--orange)} .btn.slate{background:var(--slate)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.small{font-size:13px;padding:6px 12px;min-height:34px}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.5;cursor:default}
+  label.f{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+  label.f span{font-weight:400;color:var(--sub)}
+  input[type=text],input[type=date],input[type=time],input[type=datetime-local],textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid #cfd4cb;border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:72px;resize:vertical}
+  .err{color:#c62828;font-size:13px;font-weight:700;margin-top:8px;min-height:1em}
+  .notice{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+  .notice.go{background:#fff8e1;border:1px solid #f3d27a}
+  .notice.ok{background:#e7f8ee;border:1px solid #9edcb6}
+  .notice b{display:block;font-size:15px;margin-bottom:2px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .stat b{display:block;font-size:26px;line-height:1.1}
+  .stat span{font-size:12px;color:var(--sub)}
+  .stat.yes b{color:var(--yes)} .stat.maybe b{color:var(--maybe)} .stat.no b{color:var(--no)}
+  table{border-collapse:collapse;width:100%}
+  footer.foot{color:var(--sub);font-size:12px;text-align:center;margin-top:18px}
+
+  .decided{background:#e8f0fe;border:1px solid #b6cdf7;border-radius:14px;padding:12px 14px;margin:10px 0}
+  .decided b{font-size:18px}
+  .grid-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+  table.grid{min-width:100%;font-size:14px}
+  table.grid th,table.grid td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;white-space:nowrap}
+  table.grid th{font-size:12px;color:var(--sub);font-weight:700}
+  table.grid td.opt{text-align:left;font-weight:700;position:sticky;left:0;background:#fff;min-width:118px}
+  table.grid tr.best td{background:#fff7e6}
+  table.grid tr.best td.opt{background:#fff7e6}
+  .cnt{font-variant-numeric:tabular-nums}
+  .o{color:var(--yes);font-weight:700} .m{color:var(--maybe);font-weight:700} .x{color:var(--no);font-weight:700}
+  .bestTag{display:inline-block;font-size:11px;background:var(--orange);color:#fff;border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px}
+  .mine-col{background:#fffbe9}
+  .opt-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .opt-line:last-child{border-bottom:0}
+  .opt-line .lbl{font-weight:700;font-size:15px}
+  .seg{display:flex;gap:6px;flex-shrink:0}
+  .seg button{font:inherit;font-size:20px;font-weight:700;width:48px;height:44px;border-radius:10px;border:1px solid #cfd4cb;background:#fff;color:#999;cursor:pointer}
+  .seg button.on.o{background:var(--yes);border-color:var(--yes);color:#fff}
+  .seg button.on.m{background:var(--maybe);border-color:var(--maybe);color:#fff}
+  .seg button.on.x{background:var(--no);border-color:var(--no);color:#fff}
+  .comments{font-size:13px;margin-top:8px}
+  .comments div{padding:4px 0;border-top:1px dashed var(--line)}
+  .linkbtn{font:inherit;font-size:13px;background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;padding:8px 0}
+</style>
+</head>
+<body>
+<header class="top" style="background:var(--orange)">📅 ヨッテク｜日程調整</header>
+<main id="app"></main>
+<script>
+var API="https://nomikai.kantan-collage.com";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function api(method,url,body){return fetch(API+url,{method:method,cache:"no-store",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j.error||"うまくいきませんでした（"+r.status+"）");return j;});});}
+var P=new URLSearchParams(location.search);var TOKEN=P.get("t")||"";var data=null;
+function START(){
+var MARK={o:"○",m:"△",x:"×"};
+var store=(function(){try{var t="__t";localStorage.setItem(t,t);localStorage.removeItem(t);return localStorage;}catch(e){var m={};return{getItem:function(k){return m[k]||null;},setItem:function(k,v){m[k]=String(v);}};}})();
+function randKey(){var a=new Uint8Array(18);(window.crypto||{}).getRandomValues?crypto.getRandomValues(a):a.forEach(function(_,i){a[i]=Math.random()*256|0;});return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+var KEY=store.getItem("nomikai_voter_"+TOKEN)||randKey();
+var form={name:store.getItem("nomikai_name")||"",comment:"",marks:{}};
+var editing=false, sending=false, msg="";
+function mine(){for(var i=0;i<data.voters.length;i++){if(data.voters[i].mine)return data.voters[i];}return null;}
+function loadMine(){var me=mine();if(me){form.name=me.name;form.comment=me.comment;form.marks=Object.assign({},me.marks);}}
+function render(){
+  var me=mine();
+  var h="<h1>"+esc(data.title)+"</h1>";
+  if(data.detail)h+='<p class="detail">'+esc(data.detail)+"</p>";
+  if(data.decided)h+='<div class="decided">✅ 日程が決まりました<br><b>'+esc(data.decided)+'</b><div class="muted">LINEに出た出欠カードで、参加・不参加をえらんでね</div></div>';
+  else if(data.closed)h+='<p><span class="pill">締め切りました</span></p>';
+  else h+='<p><span class="pill open">回答受付中</span> <span class="muted">'+data.voters.length+'人が回答</span></p>';
+
+  // みんなの回答
+  h+='<div class="card"><h2>みんなの回答</h2>';
+  if(!data.voters.length){h+='<p class="muted">まだ誰も回答していません。最初の1人になろう！</p>';}
+  else{
+    h+='<div class="grid-wrap"><table class="grid"><thead><tr><th style="text-align:left">候補日</th><th>○</th><th>△</th><th>×</th>';
+    data.voters.forEach(function(v){h+='<th'+(v.mine?' class="mine-col"':'')+'>'+esc(v.name)+(v.mine?"<br>(自分)":"")+"</th>";});
+    h+="</tr></thead><tbody>";
+    data.options.forEach(function(o){
+      h+='<tr'+(o.best?' class="best"':'')+'><td class="opt">'+esc(o.label)+(o.best?'<span class="bestTag">いちばん多い</span>':'')+'</td><td class="cnt o">'+o.o+'</td><td class="cnt m">'+o.m+'</td><td class="cnt x">'+o.x+"</td>";
+      data.voters.forEach(function(v){var mk=v.marks[o.id];h+='<td class="'+(mk||"")+(v.mine?" mine-col":"")+'">'+(mk?MARK[mk]:"－")+"</td>";});
+      h+="</tr>";
+    });
+    h+="</tbody></table></div>";
+    var cs=data.voters.filter(function(v){return v.comment;});
+    if(cs.length){h+='<div class="comments">'+cs.map(function(v){return "<div><b>"+esc(v.name)+"</b>："+esc(v.comment)+"</div>";}).join("")+"</div>";}
+  }
+  h+="</div>";
+
+  // 自分の回答
+  if(!data.closed){
+    if(me&&!editing){
+      h+='<div class="notice ok"><b>回答ずみです 🙆</b>あなた（'+esc(me.name)+'）の回答は上の表の黄色い列です。<div style="margin-top:8px"><button class="btn small ghost" id="edit">回答を直す</button></div></div>';
+    }else{
+      h+='<div class="card" id="form"><h2>'+(me?"回答を直す":"あなたの回答")+'</h2>';
+      h+='<label class="f" for="name">名前（LINEの名前など）</label><input type="text" id="name" maxlength="30" autocomplete="nickname" value="'+esc(form.name)+'" placeholder="例：しゅん">';
+      h+='<label class="f">行けるかどうか <span>○行ける　△たぶん　×むり</span></label>';
+      data.options.forEach(function(o){
+        h+='<div class="opt-line"><span class="lbl">'+esc(o.label)+'</span><span class="seg">';
+        ["o","m","x"].forEach(function(k){h+='<button type="button" class="'+k+(form.marks[o.id]===k?" on":"")+'" data-o="'+o.id+'" data-k="'+k+'" aria-label="'+esc(o.label)+" "+MARK[k]+'">'+MARK[k]+"</button>";});
+        h+="</span></div>";
+      });
+      h+='<label class="f" for="comment">ひとこと <span>（任意）</span></label><textarea id="comment" maxlength="200" placeholder="例：20日は21時からなら行けます">'+esc(form.comment)+"</textarea>";
+      h+='<div class="err" id="err">'+esc(msg)+'</div>';
+      h+='<button class="btn orange wide" id="send"'+(sending?" disabled":"")+'>'+(me?"回答を更新する":"回答する")+"</button>";
+      if(me)h+='<div class="row" style="justify-content:space-between"><button class="linkbtn" id="cancel">やめる</button><button class="linkbtn" id="del">自分の回答を消す</button></div>';
+      h+="</div>";
+    }
+  }
+  var t=new Date(data.fetchedAt).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+  h+='<footer class="foot">最終更新 '+t+' <button class="btn small ghost" id="reload" style="margin-left:6px">更新</button></footer>';
+  document.getElementById("app").innerHTML=h;
+  document.title=data.title+" の日程調整";
+  bind();
+}
+function bind(){
+  var q=function(id){return document.getElementById(id);};
+  q("reload").onclick=refresh;
+  if(q("edit"))q("edit").onclick=function(){loadMine();editing=true;msg="";render();};
+  if(q("cancel"))q("cancel").onclick=function(){editing=false;msg="";render();};
+  if(q("name"))q("name").oninput=function(e){form.name=e.target.value;};
+  if(q("comment"))q("comment").oninput=function(e){form.comment=e.target.value;};
+  Array.prototype.forEach.call(document.querySelectorAll(".seg button"),function(b){
+    b.onclick=function(){var o=b.getAttribute("data-o"),k=b.getAttribute("data-k");form.marks[o]=form.marks[o]===k?undefined:k;
+      Array.prototype.forEach.call(document.querySelectorAll('.seg button[data-o="'+o+'"]'),function(x){x.classList.toggle("on",form.marks[o]===x.getAttribute("data-k"));});};
+  });
+  if(q("send"))q("send").onclick=function(){
+    var marks={};Object.keys(form.marks).forEach(function(k){if(form.marks[k])marks[k]=form.marks[k];});
+    if(!form.name.trim()){msg="名前を入れてください";render();return;}
+    if(!Object.keys(marks).length){msg="候補日に ○△× をつけてください";render();return;}
+    sending=true;msg="";render();
+    api("POST","/api/p/"+TOKEN+"/vote",{key:KEY,name:form.name.trim(),comment:form.comment,marks:marks}).then(function(d){
+      store.setItem("nomikai_voter_"+TOKEN,KEY);store.setItem("nomikai_name",form.name.trim());
+      data=d;editing=false;sending=false;msg="";render();window.scrollTo(0,0);
+    }).catch(function(e){sending=false;msg=e.message;render();});
+  };
+  if(q("del"))q("del").onclick=function(){
+    var b=q("del");if(b.getAttribute("data-sure")!=="1"){b.setAttribute("data-sure","1");b.textContent="本当に消す？（もう一度押す）";return;}
+    api("POST","/api/p/"+TOKEN+"/unvote",{key:KEY}).then(function(d){data=d;editing=false;form.marks={};render();}).catch(function(e){msg=e.message;render();});
+  };
+}
+function refresh(){api("GET","/api/p/"+TOKEN+"?key="+encodeURIComponent(KEY)).then(function(d){data=d;if(!editing)render();}).catch(function(){});}
+render();
+refresh();
+setInterval(function(){if(!document.hidden&&!editing&&!document.getElementById("form"))refresh();},15000);
+}
+function showError(m){document.getElementById("app").innerHTML='<div class="card" style="text-align:center"><p style="font-size:36px;margin:0">🍻</p><p>'+esc(m)+'</p></div>';}
+if(!/^[A-Za-z0-9_-]{16,64}$/.test(TOKEN)){showError("ページのアドレスが正しくありません。LINEのカードからもう一度開いてください。");}
+else{document.getElementById("app").innerHTML='<p class="muted" style="text-align:center;margin-top:40px">読み込み中…</p>';
+api("GET","/api/p/"+TOKEN).then(function(d){data=d;START();}).catch(function(e){showError(/見つかりません|not_found|404/.test(e.message)?"このページは見つかりませんでした。LINEのカードからもう一度開いてください。":"サーバにつながりませんでした。少し待ってから開き直してください。");});}
+</script>
+</body>
+</html>
